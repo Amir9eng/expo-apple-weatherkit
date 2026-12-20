@@ -8,7 +8,8 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "expo.modules.weatherkit.example"
+      "bundleIdentifier": "com.amir9eng.expoweatherkit.example",
+      "appleTeamId": "A8G6PV6A65"
     },
     "android": {
       "adaptiveIcon": {
@@ -24,7 +25,11 @@
       "favicon": "./assets/favicon.png"
     },
     "experiments": {
-      "autolinkingModuleResolution": true
-    }
+      "autolinkingModuleResolution": true,
+      "tsconfigPaths": true
+    },
+    "plugins": [
+      "../app.plugin.js"
+    ]
   }
 }

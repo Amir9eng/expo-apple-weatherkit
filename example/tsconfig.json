@@ -1,6 +1,13 @@
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
-    "strict": true
+    "strict": true,
+    // Point the example at the module's TypeScript source in ../src.
+    // Expo's built-in resolver can't find a module that lives in the parent folder (SDK 58),
+    // and this also means TS edits reload instantly without `npm run prepare`.
+    "paths": {
+      "expo-weatherkit": ["../src/index.ts"],
+      "expo-weatherkit/*": ["../src/*"]
+    }
   }
 }

@@ -1,6 +1,5 @@
-import { registerWebModule, NativeModule } from 'expo';
+import type { ExpoWeatherkitNativeModule } from './ExpoWeatherkitModule';
 
-// ExpoWeatherkitModule is not available on the web platform.
-class ExpoWeatherkitModule extends NativeModule<{}> {}
-
-export default registerWebModule(ExpoWeatherkitModule, 'ExpoWeatherkitModule');
+// WeatherKit is Apple-only. On web, the module is simply not there.
+const module: ExpoWeatherkitNativeModule | null = null;
+export default module;
