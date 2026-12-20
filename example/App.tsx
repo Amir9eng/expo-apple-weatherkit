@@ -1,5 +1,5 @@
-import * as WeatherKit from 'expo-weatherkit';
-import type { CurrentWeather, DayWeather, HourWeather, WeatherAttribution } from 'expo-weatherkit';
+import * as WeatherKit from 'expo-apple-weatherkit';
+import type { CurrentWeather, DayWeather, HourWeather, WeatherAttribution } from 'expo-apple-weatherkit';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
 
@@ -51,7 +51,7 @@ export default function App() {
   return (
     <SafeAreaView style={s.screen}>
       <ScrollView contentContainerStyle={{ padding: 20 }}>
-        <Text style={s.title}>expo-weatherkit</Text>
+        <Text style={s.title}>expo-apple-weatherkit</Text>
         <Text style={s.muted}>isAvailable(): {String(WeatherKit.isAvailable())}</Text>
 
         <View style={s.row}>

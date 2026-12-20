@@ -1,9 +1,9 @@
-# expo-weatherkit
+# expo-apple-weatherkit
 
 Apple **WeatherKit** for Expo and React Native: current conditions, hourly forecast and 10-day forecast, from Apple Weather. Written in Swift on the Expo Modules API, fully typed.
 
 ```ts
-import { getCurrentWeather } from 'expo-weatherkit';
+import { getCurrentWeather } from 'expo-apple-weatherkit';
 
 const weather = await getCurrentWeather({ latitude: 12.0022, longitude: 8.592 });
 console.log(`${Math.round(weather.temperature)}°C, ${weather.conditionDescription}`);
@@ -25,7 +25,7 @@ Needs a [development build](https://docs.expo.dev/develop/development-builds/int
 ## Installation
 
 ```bash
-npx expo install expo-weatherkit
+npx expo install expo-apple-weatherkit
 ```
 
 ### 1. Add the config plugin
@@ -38,7 +38,7 @@ In `app.json` (or `app.config.js`):
     "ios": {
       "bundleIdentifier": "com.yourcompany.yourapp"
     },
-    "plugins": ["expo-weatherkit"]
+    "plugins": ["expo-apple-weatherkit"]
   }
 }
 ```
@@ -71,7 +71,7 @@ Your build must be signed with your team (set `ios.appleTeamId` in `app.json`, o
 ## Usage
 
 ```tsx
-import * as WeatherKit from 'expo-weatherkit';
+import * as WeatherKit from 'expo-apple-weatherkit';
 
 const kano = { latitude: 12.0022, longitude: 8.592 };
 
@@ -90,7 +90,7 @@ Apple's terms require apps that show WeatherKit data to display the Apple Weathe
 
 ```tsx
 import { Image, Linking, Pressable, useColorScheme } from 'react-native';
-import { getAttribution, type WeatherAttribution } from 'expo-weatherkit';
+import { getAttribution, type WeatherAttribution } from 'expo-apple-weatherkit';
 
 function AppleWeatherAttribution({ attribution }: { attribution: WeatherAttribution }) {
   const dark = useColorScheme() === 'dark';
@@ -185,7 +185,7 @@ Promises reject with an `Error` that has a `code`:
 | `ERR_UNAVAILABLE` | Called on Android or web |
 
 ```ts
-import type { WeatherKitErrorCode } from 'expo-weatherkit';
+import type { WeatherKitErrorCode } from 'expo-apple-weatherkit';
 
 try {
   await getCurrentWeather(coords);
@@ -196,11 +196,11 @@ try {
 
 ## Example app
 
-[`example/`](https://github.com/Amir9eng/expo-weatherkit/tree/main/example) is a full Expo app showing current weather, the next 12 hours, 7 days, error handling and the attribution link.
+[`example/`](https://github.com/Amir9eng/expo-apple-weatherkit/tree/main/example) is a full Expo app showing current weather, the next 12 hours, 7 days, error handling and the attribution link.
 
 ```bash
-git clone https://github.com/Amir9eng/expo-weatherkit
-cd expo-weatherkit && npm install && npm run prepare
+git clone https://github.com/Amir9eng/expo-apple-weatherkit
+cd expo-apple-weatherkit && npm install && npm run prepare
 cd example && npm install
 ```
 

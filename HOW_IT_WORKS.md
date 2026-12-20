@@ -1,4 +1,4 @@
-# How expo-weatherkit works
+# How expo-apple-weatherkit works
 
 Read this whenever you want to understand what a file does or why the code looks the way it does.
 It follows one call from your JavaScript all the way to Apple's servers and back.
@@ -31,7 +31,7 @@ Everything else supports this chain:
 | `expo-module.config.json` | Tells Expo's autolinking which Swift class is the module (`ExpoWeatherkitModule`) |
 | `src/ExpoWeatherkitModule.web.ts` | On web there is no WeatherKit, so the module is `null` |
 | `src/ExpoWeatherkit.types.ts` | The TypeScript types users see. Must match the Swift Records field by field |
-| `example/` | A real Expo app for testing. Its `tsconfig.json` points `expo-weatherkit` at `../src`, so JS edits show instantly |
+| `example/` | A real Expo app for testing. Its `tsconfig.json` points `expo-apple-weatherkit` at `../src`, so JS edits show instantly |
 | `.nvmrc` | Node 22. Your default Node 24.1 is too old for Expo 58 |
 | `EXERCISE.md` | The hourly/daily exercise, to redo later |
 
@@ -224,7 +224,7 @@ withEntitlementsPlist(config, (cfg) => {
 });
 ```
 
-That's why the example's `app.json` lists `"plugins": ["../app.plugin.js"]`. Published users will write `"plugins": ["expo-weatherkit"]`.
+That's why the example's `app.json` lists `"plugins": ["../app.plugin.js"]`. Published users will write `"plugins": ["expo-apple-weatherkit"]`.
 Without the portal step, calls fail with `ERR_WEATHER_SERVICE`; without the entitlement, they fail the same way.
 
 ---
@@ -235,7 +235,7 @@ The Expo template (SDK 58) had 3 bugs. All are fixed here, and they're saved for
 
 1. **npm install failed (ERESOLVE):** the template pinned `@react-native/jest-preset` 0.88.1 but `jest-expo` needs 0.88.2.
 2. **`npm run prepare` failed:** the template was missing `tsconfig.json`.
-3. **"Unable to resolve expo-weatherkit":** Expo's resolver for the example couldn't find the parent package.
+3. **"Unable to resolve expo-weatherkit (the package's first name)":** Expo's resolver for the example couldn't find the parent package.
    Fixed with `"paths"` in `example/tsconfig.json`, which points straight at `../src`.
 
 ---

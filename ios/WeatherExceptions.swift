@@ -13,6 +13,6 @@ final class InvalidCoordinatesException: GenericException<(latitude: Double, lon
 
 final class WeatherServiceException: GenericException<String>, @unchecked Sendable {
   override var reason: String {
-    "WeatherKit request failed: \(param). If this is an authorization error, check that WeatherKit is enabled for your App ID (Capabilities AND App Services) and that the app has the com.apple.developer.weatherkit entitlement (add the 'expo-weatherkit' config plugin)."
+    "WeatherKit request failed: \(param). If this is an authorization error, check that WeatherKit is enabled for your App ID (Capabilities AND App Services) and that the app has the com.apple.developer.weatherkit entitlement (add the 'expo-apple-weatherkit' config plugin)."
   }
 }

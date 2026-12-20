@@ -13,7 +13,7 @@ export * from './ExpoWeatherkit.types';
 class WeatherKitUnavailableError extends Error {
   code = 'ERR_UNAVAILABLE' as const;
   constructor(method: string) {
-    super(`expo-weatherkit: ${method}() is only available on iOS.`);
+    super(`expo-apple-weatherkit: ${method}() is only available on iOS.`);
   }
 }
 

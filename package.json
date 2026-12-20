@@ -1,5 +1,5 @@
 {
-  "name": "expo-weatherkit",
+  "name": "expo-apple-weatherkit",
   "version": "0.1.0",
   "description": "Apple WeatherKit for Expo and React Native: current weather, hourly and 10-day forecasts, in Swift.",
   "main": "build/index.js",
@@ -24,13 +24,16 @@
     "ios",
     "swift"
   ],
-  "repository": "https://github.com/Amir9eng/expo-weatherkit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Amir9eng/expo-apple-weatherkit.git"
+  },
   "bugs": {
-    "url": "https://github.com/Amir9eng/expo-weatherkit/issues"
+    "url": "https://github.com/Amir9eng/expo-apple-weatherkit/issues"
   },
   "author": "amirmukhtar (https://github.com/Amir9eng)",
   "license": "MIT",
-  "homepage": "https://github.com/Amir9eng/expo-weatherkit#readme",
+  "homepage": "https://github.com/Amir9eng/expo-apple-weatherkit#readme",
   "dependencies": {},
   "devDependencies": {
     "@babel/core": "^7.26.0",

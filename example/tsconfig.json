@@ -6,8 +6,8 @@
     // Expo's built-in resolver can't find a module that lives in the parent folder (SDK 58),
     // and this also means TS edits reload instantly without `npm run prepare`.
     "paths": {
-      "expo-weatherkit": ["../src/index.ts"],
-      "expo-weatherkit/*": ["../src/*"]
+      "expo-apple-weatherkit": ["../src/index.ts"],
+      "expo-apple-weatherkit/*": ["../src/*"]
     }
   }
 }
