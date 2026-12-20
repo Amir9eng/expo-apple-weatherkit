@@ -1,0 +1,33 @@
+# End-to-end test for the example app. Run: maestro test .maestro/weather.yaml
+appId: com.amir9eng.expoweatherkit.example
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "isAvailable\\(\\): true"
+    timeout: 60000
+- assertVisible: ".*Apple Weather.*"         # attribution loaded from WeatherKit
+
+# Happy path: current + hourly + daily for Kano
+- tapOn: "Kano"
+- extendedWaitUntil:
+    visible: ".*°C"
+    timeout: 30000
+- assertVisible: "Feels like.*"
+- assertVisible: "Humidity"
+- assertVisible: "Next 12 hours"
+- takeScreenshot: maestro-kano-top
+- scrollUntilVisible:
+    element: "7 days"
+    timeout: 20000
+- assertVisible: "Sunrise .* Sunset .*"
+- takeScreenshot: maestro-kano-daily
+
+# Error path: invalid latitude → ERR_INVALID_COORDINATES from Swift's guard
+- scrollUntilVisible:
+    element: "Invalid \\(lat 120\\)"
+    direction: UP
+- tapOn: "Invalid \\(lat 120\\)"
+- extendedWaitUntil:
+    visible: "ERR_INVALID_COORDINATES.*"
+    timeout: 15000
+- takeScreenshot: maestro-invalid

@@ -35,9 +35,14 @@ public class ExpoWeatherkitModule: Module {
     // Exercise solution (see EXERCISE.md to try it yourself).
     AsyncFunction("getHourlyForecast") { (latitude: Double, longitude: Double, hours: Int) async throws -> [HourWeatherRecord] in
       let location = try makeLocation(latitude: latitude, longitude: longitude)
-      let hourly = try await fetch { try await WeatherService.shared.weather(for: location, including: .hourly) }
-      // WeatherKit returns ~240 hours; keep the next `hours` (at least 1, at most 240).
+      // Plain `.hourly` only returns ~25 hours, so ask for an explicit range (WeatherKit allows up to 10 days).
       let count = min(max(hours, 1), 240)
+      let now = Date()
+      let start = Calendar.current.dateInterval(of: .hour, for: now)?.start ?? now  // the current hour, like `.hourly`
+      let end = start.addingTimeInterval(Double(count) * 3600)
+      let hourly = try await fetch {
+        try await WeatherService.shared.weather(for: location, including: .hourly(startDate: start, endDate: end))
+      }
       return hourly.forecast.prefix(count).map { HourWeatherRecord($0) }
     }
 

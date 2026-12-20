@@ -62,7 +62,8 @@ export type DayWeather = {
 };
 
 export type HourlyForecastOptions = {
-  /** How many hours to return, starting now. 1 to 240, default 24. */
+  /** How many hours to return, starting at the current hour. 1 to 240, default 24.
+   * Apple's forecast ends ~10 days out, so values near 240 may return a few fewer. */
   hours?: number;
 };
 

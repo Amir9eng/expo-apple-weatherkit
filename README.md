@@ -135,6 +135,7 @@ All coordinate-based functions take `{ latitude, longitude }`: latitude -90 to 9
 ### `getHourlyForecast(coords, options?): Promise<HourWeather[]>`
 
 Hours starting from the current hour. `options.hours` is how many to return: 1 to 240, default `24`.
+Apple's forecast ends about 10 days from now, so asking for close to 240 can return a few fewer (e.g. 235).
 
 | Field | Type | Notes |
 |---|---|---|
@@ -195,7 +196,7 @@ try {
 
 ## Example app
 
-[`example/`](https://github.com/Amir9eng/expo-weatherkit/tree/master/example) is a full Expo app showing current weather, the next 12 hours, 7 days, error handling and the attribution link.
+[`example/`](https://github.com/Amir9eng/expo-weatherkit/tree/main/example) is a full Expo app showing current weather, the next 12 hours, 7 days, error handling and the attribution link.
 
 ```bash
 git clone https://github.com/Amir9eng/expo-weatherkit
