@@ -1,7 +1,7 @@
 {
   "name": "expo-weatherkit",
   "version": "0.1.0",
-  "description": "Apple WeatherKit for React Native and Expo: current conditions, hourly, daily and minute forecasts, and weather alerts.",
+  "description": "Apple WeatherKit for Expo and React Native: current weather, hourly and 10-day forecasts, in Swift.",
   "main": "build/index.js",
   "types": "build/index.d.ts",
   "scripts": {
@@ -16,8 +16,13 @@
   "keywords": [
     "react-native",
     "expo",
-    "expo-weatherkit",
-    "ExpoWeatherkit"
+    "expo-module",
+    "weatherkit",
+    "weather",
+    "apple-weather",
+    "forecast",
+    "ios",
+    "swift"
   ],
   "repository": "https://github.com/Amir9eng/expo-weatherkit",
   "bugs": {

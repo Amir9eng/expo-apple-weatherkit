@@ -31,12 +31,12 @@ export function isAvailable(): boolean {
  * Current conditions for a location.
  * @throws `ERR_INVALID_COORDINATES`, `ERR_WEATHER_SERVICE`, `ERR_UNAVAILABLE`
  */
-export function getCurrentWeather({ latitude, longitude }: Coordinates): Promise<CurrentWeather> {
+export async function getCurrentWeather({ latitude, longitude }: Coordinates): Promise<CurrentWeather> {
   return native('getCurrentWeather').getCurrentWeather(latitude, longitude);
 }
 
 /** The Apple Weather attribution you must display in your app. */
-export function getAttribution(): Promise<WeatherAttribution> {
+export async function getAttribution(): Promise<WeatherAttribution> {
   return native('getAttribution').getAttribution();
 }
 
@@ -44,7 +44,7 @@ export function getAttribution(): Promise<WeatherAttribution> {
  * Hourly forecast starting now.
  * @throws `ERR_INVALID_COORDINATES`, `ERR_WEATHER_SERVICE`, `ERR_UNAVAILABLE`
  */
-export function getHourlyForecast(
+export async function getHourlyForecast(
   { latitude, longitude }: Coordinates,
   { hours = 24 }: HourlyForecastOptions = {}
 ): Promise<HourWeather[]> {
@@ -55,6 +55,6 @@ export function getHourlyForecast(
  * Daily forecast, up to 10 days.
  * @throws `ERR_INVALID_COORDINATES`, `ERR_WEATHER_SERVICE`, `ERR_UNAVAILABLE`
  */
-export function getDailyForecast({ latitude, longitude }: Coordinates): Promise<DayWeather[]> {
+export async function getDailyForecast({ latitude, longitude }: Coordinates): Promise<DayWeather[]> {
   return native('getDailyForecast').getDailyForecast(latitude, longitude);
 }
