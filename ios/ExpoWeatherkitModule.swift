@@ -1,7 +1,7 @@
 import CoreLocation
 import ExpoModulesCore
 import WeatherKit
-
+ 
 // The module's API: everything JavaScript can call. (Dojo World 11: "The Bridge".)
 public class ExpoWeatherkitModule: Module {
   public func definition() -> ModuleDefinition {
@@ -23,7 +23,7 @@ public class ExpoWeatherkitModule: Module {
       }
       return CurrentWeatherRecord(current)
     }
-
+ 
     // Apple requires apps to show "Weather" attribution with a link to its legal page.
     AsyncFunction("getAttribution") { () async throws -> AttributionRecord in
       let attribution = try await fetch {
