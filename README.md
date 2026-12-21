@@ -2,6 +2,13 @@
 
 Apple **WeatherKit** for Expo and React Native: current conditions, hourly forecast and 10-day forecast, from Apple Weather. Written in Swift on the Expo Modules API, fully typed.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Amir9eng/expo-apple-weatherkit/main/docs/current.png" alt="Current weather in Kano: 28°C, humidity, wind and UV index" width="360">
+  <img src="https://raw.githubusercontent.com/Amir9eng/expo-apple-weatherkit/main/docs/forecast.png" alt="7-day forecast with conditions, lows and highs" width="360">
+  <br>
+  <sub>Screenshots from the example app. Weather data from <a href="https://weatherkit.apple.com/legal-attribution.html">Apple Weather</a>.</sub>
+</p>
+
 ```ts
 import { getCurrentWeather } from 'expo-apple-weatherkit';
 
