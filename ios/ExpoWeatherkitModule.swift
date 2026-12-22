@@ -22,7 +22,7 @@ public class ExpoWeatherkitModule: Module {
         try await WeatherService.shared.weather(for: location, including: .current)
       }
       return CurrentWeatherRecord(current)
-    }
+    } 
  
     // Apple requires apps to show "Weather" attribution with a link to its legal page.
     AsyncFunction("getAttribution") { () async throws -> AttributionRecord in
