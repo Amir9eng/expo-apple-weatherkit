@@ -1,6 +1,6 @@
 # Porting to Expo Modules API 2.0
 
-Notes from moving this module from `definition()` to the macro-based API in Expo SDK 59
+Notes from moving this module (and then `expo-sensitive-content`, which has an event) from `definition()` to the macro-based API in Expo SDK 59
 (`expo-modules-core` 59.0.6, `expo-modules-macros` 0.50.0, Xcode with iOS 27.3 Simulator), 23 Dec 2026.
 
 The module is small: five functions (one sync, four async), four records and two exceptions.
@@ -43,8 +43,13 @@ The port took about an hour, most of it waiting for builds. The existing Maestro
 - **The class can't be checked `Sendable`.** `@ExpoModule` adds `@unchecked Sendable`, because native code calls
   the module from more than one thread. Our module has no stored state, so nothing to do; a module with state needs
   a lock or an actor.
-- **Deleting the base class is intentional.** The README's example has no `: Module`; the macro generates
-  `appContext` and `init`.
+- **Leaving out `: Module` only works without events or lifecycle hooks.** This module has neither, so the class has
+  no superclass, like the example in `expo-modules-macros`' README. But `@Event` sends through an event dispatcher
+  that `Module` provides: in `expo-sensitive-content`, leaving out `: Module` failed inside the macro with
+  *"value of type … has no member `_eventDispatcher`"*, which doesn't say what's missing. The README's own example
+  combines `@Event` with no superclass, so it wouldn't compile as written.
+- **`@Event` strips a leading `on`.** A property `onProgress` is sent to JS as `progress`. If your JS listens for
+  `onProgress` (as `Events("onProgress")` did), write `@Event("onProgress")`.
 
 ## Nice parts
 
