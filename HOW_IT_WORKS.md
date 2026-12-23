@@ -57,30 +57,52 @@ export async function getCurrentWeather({ latitude, longitude }: Coordinates): P
 
 ### Step 2: Swift entry point (`ios/ExpoWeatherkitModule.swift`)
 
+This module uses Expo's **Modules API 2.0** (SDK 59 and later): plain Swift methods, marked with macros.
+
 ```swift
-public class ExpoWeatherkitModule: Module {
-  public func definition() -> ModuleDefinition {
-    Name("ExpoWeatherkit")
-    AsyncFunction("getCurrentWeather") { (latitude: Double, longitude: Double) async throws -> CurrentWeatherRecord in
-      let location = try makeLocation(latitude: latitude, longitude: longitude)
-      let current = try await fetch { try await WeatherService.shared.weather(for: location, including: .current) }
-      return CurrentWeatherRecord(current)
-    }
+@ExpoModule("ExpoWeatherkit")
+public final class ExpoWeatherkitModule {
+  @JS
+  func getCurrentWeather(latitude: Double, longitude: Double) async throws -> CurrentWeatherRecord {
+    let location = try makeLocation(latitude: latitude, longitude: longitude)
+    let current = try await fetch { try await WeatherService.shared.weather(for: location, including: .current) }
+    return CurrentWeatherRecord(current)
   }
 }
 ```
 
 Read it like this:
 
-- `Name("ExpoWeatherkit")` is the name JS uses in `requireOptionalNativeModule('ExpoWeatherkit')`. They must match.
-- `definition()` looks odd: a list of calls with no commas or `return`. It's a **result builder**, the same
-  Swift feature SwiftUI uses for `VStack { Text(...) Text(...) }`. Each line adds one thing to the module.
-- `AsyncFunction("name") { ... }` means "JS gets a function called `name` that returns a Promise".
-  - The closure's parameters `(latitude: Double, longitude: Double)` are the JS arguments, in order.
-    Expo converts the JS numbers for you and rejects wrong types.
-  - `async` means it can `await`. `throws` means it can fail: a thrown error becomes a **rejected Promise**.
+- `@ExpoModule` and `@JS` are **macros**: code that writes code while Swift compiles. Like a Babel plugin in JS,
+  they read your class and generate the boring part, the code that connects each method to JavaScript.
+  You can see what they wrote in Xcode: right-click `@JS` › Expand Macro.
+- `@ExpoModule("ExpoWeatherkit")` sets the name JS uses in `requireOptionalNativeModule('ExpoWeatherkit')`.
+  They must match. **Don't drop the argument:** without it the name is the class name (`ExpoWeatherkitModule`),
+  it still builds, and JS just doesn't find the module (`isAvailable()` turns `false`). No error, no warning.
+- `@JS` on a method means "JavaScript can call this". The method's name is the JS name.
+  - The parameters `(latitude: Double, longitude: Double)` are the JS arguments, in order.
+    Expo converts the JS numbers for you and rejects wrong types. The labels don't matter to JS.
+  - `async` means JS gets a **Promise**, and the method can `await`. `throws` means it can fail:
+    a thrown error becomes a **rejected Promise**.
   - `-> CurrentWeatherRecord` is what resolves the Promise.
-- `Function("isAvailable")` (no `Async`) is a **synchronous** function: JS gets the value directly, no Promise.
+- A method without `async`, like `isAvailable()`, is **synchronous**: JS gets the value directly, no Promise.
+
+Before SDK 59 (version 0.1.x of this module) the same thing was written inside a `definition()` block:
+
+```swift
+public class ExpoWeatherkitModule: Module {
+  public func definition() -> ModuleDefinition {
+    Name("ExpoWeatherkit")
+    AsyncFunction("getCurrentWeather") { (latitude: Double, longitude: Double) async throws -> CurrentWeatherRecord in
+      ...
+    }
+  }
+}
+```
+
+`definition()` is a **result builder** (the SwiftUI `VStack { ... }` feature): one call per JS function,
+each with a closure. It works, but big closures in it can make Swift's type checker give up
+("failed to produce diagnostic"). With `@JS`, each function is an ordinary method, so errors point at the right line.
 
 Swift ↔ JS cheat sheet:
 
@@ -145,23 +167,27 @@ func fetch<T>(_ operation: () async throws -> T) async throws -> T {
 ### Step 5: Converting the result (`ios/WeatherRecords.swift`)
 
 ```swift
-struct CurrentWeatherRecord: Record {
-  @Field var temperature: Double = 0
+@Record
+struct CurrentWeatherRecord {
+  var temperature: Double
   ...
-  init() {}
+}
+
+extension CurrentWeatherRecord {
   init(_ weather: CurrentWeather) {
-    temperature = weather.temperature.converted(to: .celsius).value
-    ...
+    self.init(temperature: weather.temperature.converted(to: .celsius).value, ...)
   }
 }
 ```
 
 - Apple's `CurrentWeather` can't cross the bridge: it's full of rich Swift types.
-  A `Record` is Expo's "this struct becomes a JS object" type. Each `@Field` becomes a property.
-- `@Field` is a **property wrapper**: the `@` adds behaviour to a normal `var` (here: "expose this to JS").
-- The default values (`= 0`) and the empty `init() {}` are required by `Record`.
-- `init(_ weather:)`: the `_` means "no label", so you call `CurrentWeatherRecord(current)` instead of
-  `CurrentWeatherRecord(weather: current)`.
+  A record is Expo's "this struct becomes a JS object" type. With `@Record`, every stored `var` is a property.
+- `@Record` is a macro. It writes the memberwise `init(temperature:...)` and the conversion to and from JS.
+- A property with no default is **required** (JS must send it), `= value` makes it optional, `Double?` makes it
+  nullable. Here every field is always filled, so none need defaults.
+- The `init(_ weather:)` lives in an **extension** so it's added next to the macro's init instead of replacing it.
+  The `_` means "no label", so you call `CurrentWeatherRecord(current)` instead of `CurrentWeatherRecord(weather: current)`.
+- Before SDK 59 each field needed `@Field var temperature: Double = 0` plus an empty `init() {}`.
 - `weather.temperature` is a `Measurement<UnitTemperature>`: a number *with a unit*.
   `.converted(to: .celsius).value` picks the unit and gets the plain `Double`. Same for wind (`.kilometersPerHour`).
 - Dates: Swift's `Date` counts **seconds** since 1970, JS counts **milliseconds**, hence `* 1000`.
@@ -180,8 +206,8 @@ return hourly.forecast.prefix(count).map { HourWeatherRecord($0) }
 Optionals in the daily forecast:
 
 ```swift
-@Field var sunrise: Double? = nil
-sunrise = day.sun.sunrise.map { $0.timeIntervalSince1970 * 1000 }
+var sunrise: Double?
+sunrise: day.sun.sunrise.map { $0.timeIntervalSince1970 * 1000 },
 ```
 
 - `Double?` means "a Double or `nil`". `nil` reaches JS as `null`.
@@ -270,10 +296,10 @@ Rule of thumb: **changed Swift → `npx expo run:ios`. Changed TS → just save*
 | closures, `$0`, trailing closures | `.map { ... }`, `fetch { ... }` | 4 Closure Canyon |
 | structs vs classes | Records are structs, exceptions are classes | 5 Copy or Share? |
 | enums, `rawValue` | `condition.rawValue`, `.current` / `.hourly` | 6 Enum Island |
-| protocols (`: Record`) | `struct X: Record` | 7 Protocol Peaks |
+| protocols | `@Record` makes each struct conform to `Record` for you | 7 Protocol Peaks |
 | `throws`, `do/catch`, `guard` | `makeLocation`, `fetch` | 8 Error Swamp |
 | generics `<T>` | `fetch<T>`, `GenericException<T>` | 7 Protocol Peaks |
-| `async` / `await` | every `AsyncFunction` | 9 Thread Storm |
+| `async` / `await` | every `async` `@JS` method | 9 Thread Storm |
 | Expo module shape | the whole module | 11 The Bridge (final boss) |
 
 ## 7. Read more
