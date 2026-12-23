@@ -57,7 +57,7 @@
     ]
   },
   "peerDependencies": {
-    "expo": "*",
+    "expo": ">=59.0.0",
     "react": "*",
     "react-native": "*"
   }
