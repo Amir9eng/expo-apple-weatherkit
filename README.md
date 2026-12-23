@@ -27,6 +27,8 @@ console.log(`${Math.round(weather.temperature)}°C, ${weather.conditionDescripti
 | iOS 16.4+ | ✅ |
 | Android, web | ❌ `isAvailable()` returns `false`, other calls reject with `ERR_UNAVAILABLE` |
 
+Needs **Expo SDK 59 or later** (the module uses Expo's Modules API 2.0). On SDK 58, install version 0.1.x: `npx expo install expo-apple-weatherkit@0.1`.
+
 Needs a [development build](https://docs.expo.dev/develop/development-builds/introduction/). It does not work in Expo Go, because Expo Go doesn't include this native code or the WeatherKit entitlement.
 
 ## Installation

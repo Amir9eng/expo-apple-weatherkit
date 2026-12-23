@@ -1,60 +1,65 @@
 import CoreLocation
 import ExpoModulesCore
 import WeatherKit
- 
+
 // The module's API: everything JavaScript can call. (Dojo World 11: "The Bridge".)
-public class ExpoWeatherkitModule: Module {
-  public func definition() -> ModuleDefinition {
-    // The name JS uses in requireNativeModule('ExpoWeatherkit').
-    Name("ExpoWeatherkit")
+//
+// Modules API 2.0: no `definition()` block. Each JS function is a normal Swift method marked `@JS`,
+// and `@ExpoModule` writes the code that binds them. The argument is the name JS uses in
+// requireNativeModule('ExpoWeatherkit'); without it, it would be the class name.
+@ExpoModule("ExpoWeatherkit")
+public final class ExpoWeatherkitModule {
+  // A synchronous method = `Function`: JS gets the value immediately, no Promise.
+  // WeatherKit exists on every iOS version this module supports (16.4+, see the podspec).
+  @JS
+  func isAvailable() -> Bool {
+    true
+  }
 
-    // `Function` = synchronous: JS gets the value immediately, no Promise.
-    // WeatherKit exists on every iOS version this module supports (16.4+, see the podspec).
-    Function("isAvailable") { () -> Bool in
-      return true
+  // An `async` method = `AsyncFunction`: JS gets a Promise.
+  //   `await` = wait for Apple's servers; a `throw` = a rejected Promise in JS.
+  @JS
+  func getCurrentWeather(latitude: Double, longitude: Double) async throws -> CurrentWeatherRecord {
+    let location = try makeLocation(latitude: latitude, longitude: longitude)
+    let current = try await fetch {
+      try await WeatherService.shared.weather(for: location, including: .current)
     }
+    return CurrentWeatherRecord(current)
+  }
 
-    // `AsyncFunction` = JS gets a Promise. The closure is `async throws`:
-    //   `await` = wait for Apple's servers; a `throw` = a rejected Promise in JS.
-    AsyncFunction("getCurrentWeather") { (latitude: Double, longitude: Double) async throws -> CurrentWeatherRecord in
-      let location = try makeLocation(latitude: latitude, longitude: longitude)
-      let current = try await fetch {
-        try await WeatherService.shared.weather(for: location, including: .current)
-      }
-      return CurrentWeatherRecord(current)
-    } 
- 
-    // Apple requires apps to show "Weather" attribution with a link to its legal page.
-    AsyncFunction("getAttribution") { () async throws -> AttributionRecord in
-      let attribution = try await fetch {
-        try await WeatherService.shared.attribution
-      }
-      return AttributionRecord(attribution)
+  // Apple requires apps to show "Weather" attribution with a link to its legal page.
+  @JS
+  func getAttribution() async throws -> AttributionRecord {
+    let attribution = try await fetch {
+      try await WeatherService.shared.attribution
     }
+    return AttributionRecord(attribution)
+  }
 
-    // Exercise solution (see EXERCISE.md to try it yourself).
-    AsyncFunction("getHourlyForecast") { (latitude: Double, longitude: Double, hours: Int) async throws -> [HourWeatherRecord] in
-      let location = try makeLocation(latitude: latitude, longitude: longitude)
-      // Plain `.hourly` only returns ~25 hours, so ask for an explicit range (WeatherKit allows up to 10 days).
-      let count = min(max(hours, 1), 240)
-      let now = Date()
-      let start = Calendar.current.dateInterval(of: .hour, for: now)?.start ?? now  // the current hour, like `.hourly`
-      let end = start.addingTimeInterval(Double(count) * 3600)
-      let hourly = try await fetch {
-        try await WeatherService.shared.weather(for: location, including: .hourly(startDate: start, endDate: end))
-      }
-      return hourly.forecast.prefix(count).map { HourWeatherRecord($0) }
+  // Exercise solution (see EXERCISE.md to try it yourself).
+  @JS
+  func getHourlyForecast(latitude: Double, longitude: Double, hours: Int) async throws -> [HourWeatherRecord] {
+    let location = try makeLocation(latitude: latitude, longitude: longitude)
+    // Plain `.hourly` only returns ~25 hours, so ask for an explicit range (WeatherKit allows up to 10 days).
+    let count = min(max(hours, 1), 240)
+    let now = Date()
+    let start = Calendar.current.dateInterval(of: .hour, for: now)?.start ?? now  // the current hour, like `.hourly`
+    let end = start.addingTimeInterval(Double(count) * 3600)
+    let hourly = try await fetch {
+      try await WeatherService.shared.weather(for: location, including: .hourly(startDate: start, endDate: end))
     }
+    return hourly.forecast.prefix(count).map { HourWeatherRecord($0) }
+  }
 
-    AsyncFunction("getDailyForecast") { (latitude: Double, longitude: Double) async throws -> [DayWeatherRecord] in
-      let location = try makeLocation(latitude: latitude, longitude: longitude)
-      let daily = try await fetch { try await WeatherService.shared.weather(for: location, including: .daily) }
-      return daily.forecast.map { DayWeatherRecord($0) }
-    }
+  @JS
+  func getDailyForecast(latitude: Double, longitude: Double) async throws -> [DayWeatherRecord] {
+    let location = try makeLocation(latitude: latitude, longitude: longitude)
+    let daily = try await fetch { try await WeatherService.shared.weather(for: location, including: .daily) }
+    return daily.forecast.map { DayWeatherRecord($0) }
   }
 }
 
-// MARK: - Helpers (plain functions, so every AsyncFunction can reuse them)
+// MARK: - Helpers (plain functions, so every @JS method can reuse them)
 
 /// Validates coordinates before we call Apple. (Dojo World 8: `guard … else { throw }`.)
 func makeLocation(latitude: Double, longitude: Double) throws -> CLLocation {
